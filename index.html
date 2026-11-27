@@ -82,6 +82,12 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 
 /* ================= SKLADIŠTE ================= */
 .mock{display:block;width:100%;height:auto}
+.zap{display:flex;gap:8px;overflow-x:auto;margin:2px -16px 12px;padding:0 16px 2px;scrollbar-width:none}
+.zap::-webkit-scrollbar{display:none}
+.zap-b{flex:none;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font:600 15px/1 inherit;cursor:pointer}
+.zap-b.on{background:var(--akcent);color:#131314;border-color:transparent}
+.zdot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.zdot.ok{background:#34c759} .zdot.malo{background:#ff9500} .zdot.nema{background:#ff3b30}
 .skl-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .skl-sum .ss{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
 .skl-sum .ss b{display:block;font-size:19px;font-weight:720;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
@@ -116,6 +122,28 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .zkart .zk-t span{display:block;font-size:12.5px;color:var(--muted)}
 .zkart .zk-c{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
 .zkart .btn{padding:8px 12px;font-size:13.5px}
+.nrow.szal{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:start}
+.nrow.szal .nrw{gap:8px}
+.nrow.szal .nstep{gap:4px}
+.nrow.szal .nnm{grid-column:1;grid-row:1;flex-wrap:wrap;row-gap:4px}
+.nrow.szal .nrw{grid-column:1;grid-row:2}
+.nrow.szal .nkg{grid-column:1 / -1}
+.zst{grid-column:2;grid-row:1 / span 2;display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:60px}
+.zst > i{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);text-align:center;white-space:nowrap}
+.zbox{border-radius:11px;padding:5px 8px 6px;text-align:center;background:var(--field);border:1.5px solid transparent;line-height:1.05}
+.zbox b{display:block;font-size:20px;font-weight:800;letter-spacing:-.3px}
+.zbox span{display:block;font-size:10.5px;font-weight:700;margin-top:2px;white-space:nowrap}
+.zbox.ok{background:rgba(52,199,89,.16);color:#2fbf57}
+.zbox.malo{background:rgba(255,149,0,.18);color:#ff9f1a}
+.zbox.nema{background:rgba(255,59,48,.16);color:#ff4d42}
+.zbox.nep{color:var(--muted)}
+.zbox.odab{border-color:var(--akcent)}
+[data-theme="light"] .zbox.ok{color:#1d9e47} [data-theme="light"] .zbox.malo{color:#c76f00} [data-theme="light"] .zbox.nema{color:#d92c22}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .zbox.ok{color:#1d9e47}:root:not([data-theme="dark"]) .zbox.malo{color:#c76f00}:root:not([data-theme="dark"]) .zbox.nema{color:#d92c22}}
+.zupoz{display:flex;gap:10px;align-items:flex-start;margin:12px 0 2px;padding:11px 13px;border-radius:14px;background:rgba(255,149,0,.14);border:1px solid rgba(255,149,0,.35);font-size:13.5px;line-height:1.45;color:var(--text)}
+.zupoz svg{width:18px;height:18px;flex:none;color:#ff9500;margin-top:1px}
+.zupoz b{color:#ff9500}
+.zupoz .nema{color:#ff4d42;font-weight:600}
 .zlin{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-3px 0 10px}
 .zlin > i{font-style:normal;font-size:12px;color:var(--muted);margin-right:1px}
 .zlin .zchip{font-size:12px;padding:3px 8px}
@@ -333,7 +361,7 @@ select.npak{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg)
    Terenska aplikacija PIŠE samo: posjeti, temp, cdez, dkv, ccp
                         ČITA još: strojevi, djelatnici
    ========================================================= */
-const APP_VER = '1.5.0';
+const APP_VER = '1.5.2';
 const LS = 'pnt_';
 const SB_URL = 'https://vvkyzqvdbbilrsqddnha.supabase.co';
 const SB_KEY = 'sb_publishable_OXQKeW6H3tTPrhNM1qihdg_WHkiB2UN';
@@ -468,10 +496,10 @@ async function syncNow(manual){
       if(rows.length){
         const res = await sbFetch('haccp_zapisi', {method:'POST',
           headers:{Prefer:'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify(rows)});
-        if(!res.ok && res.status===403 && keys.some(k=>k.startsWith('proizvodi|'))){
+        if(!res.ok && res.status===403 && keys.some(k=>k.startsWith('proizvodi|')||k.startsWith('strojevi|'))){
           /* stanje skladišta poslao je netko tko nije voditelj — baza ga odbija; makni ga
              da ne blokira ostale unose i povuci proizvode ispočetka (vrati pravo stanje) */
-          keys.filter(k=>k.startsWith('proizvodi|')).forEach(k=>delete DIRTY[k]);
+          keys.filter(k=>k.startsWith('proizvodi|')||k.startsWith('strojevi|')).forEach(k=>delete DIRTY[k]);
           LASTPULL = 0; JE_ADMIN = false; lsSet('jeAdmin', null);
           throw new Error('Stanje skladišta smije mijenjati samo voditelj');
         }
@@ -642,7 +670,8 @@ function pgNarudzba(){
     `<select data-nar="stroj">${[['','Općenito / skladište']].concat(strojevi.map(s=>[s.oznaka, s.oznaka+' · '+strojNaziv(s.oznaka)]))
       .map(([v,t])=>`<option value="${esc(v)}" ${v===NAR.stroj?'selected':''}>${esc(t)}</option>`).join('')}</select>`)}</div>
 
-  ${zalKartica()}
+  ${zalKartica(NAR.stroj)}
+  ${zalUpozorenje(NAR.stroj)}
 
   ${svi.length?`<div class="srch">${ic('srch')}<input placeholder="Pretraži artikl, okus ili šifru" value="${esc(NAR.q)}" data-nar="q"></div>`:''}
 
@@ -651,9 +680,9 @@ function pgNarudzba(){
       return sec(g, `<span style="color:var(--muted);font-size:12px">${dio.length}</span>`)+
       `<div class="grp">${dio.map(p=>{
         const q0 = NAR.kol[p.id]||0, pk = NAR.pak[p.id]!=null ? NAR.pak[p.id] : p.pakOpc[0];
-        return `<div class="nrow ${q0?'sel':''}">
+        return `<div class="nrow ${q0?'sel':''} ${NAR.stroj?'szal':''}">
           <div class="nnm"><span class="nmock">${mockup(p.o||p.a)}</span><b>${esc(p.o||p.a)}</b>${p.s?`<span class="sif">${esc(p.s)}</span>`:''}</div>
-          ${zalLinija(p)}
+          ${zalZnak(p, NAR.stroj, pk)}
           <div class="nrw">
             <select class="npak" data-nar="pak" data-id="${esc(p.id)}">
               ${[...new Set(p.pakOpc.concat(p.pakOpc.includes(pk)?[]:[pk]))].map(v=>`<option value="${v}" ${v===pk?'selected':''}>${narPakNaziv(v)}</option>`).join('')}
@@ -892,28 +921,42 @@ function mockup(naziv){
   </svg>`;
 }
 
-/* ---------- stanje skladišta ----------
-   Čuva se na zapisu proizvoda (kolekcija „proizvodi”, koju djelatnik već smije čitati):
-     zaliha     {"2.27": 5, "4.5": 2}   komada po pakiranju u kg
-     zaliha_min najmanja zaliha po okusu (zadano 2) — ispod toga je „malo”
+/* ---------- stanje skladišta PO APARATU (od 1.5.1) ----------
+   Svaki aparat ima svoje stanje. Čuva se na zapisu aparata (kolekcija „strojevi”,
+   koju djelatnik smije čitati, a ne mijenjati — štiti baza):
+     zaliha     {"<id proizvoda>": {"2.27": 5, "4.5": 2}, …}   komada po pakiranju
      zaliha_at  kad je upisano, zaliha_tko  tko je upisao
-   Tako nije trebala nova tablica ni promjena prava u bazi. */
+   „Malo” = najviše zaliha_min s proizvoda (zadano 2). Isti zapis piše glavna (od 1.9.1).
+   Kad djelatnik skenira VS-001, vidi stanje za VS-001. */
 const zk = v => String(+v);
-let SKL = {edit:{}};
-function zalPro(id){ const pr=byId('proizvodi',id)||{}; return Object.assign({}, pr.zaliha||{}, SKL.edit[id]||{}); }
+let SKL = {edit:{}, ap:''};
+const zalMapa = o => ((o && strojById(o)) || {}).zaliha || {};
+function zalPro(id){ return Object.assign({}, zalMapa(SKL.ap)[id]||{}, SKL.edit[id]||{}); }
 function zalStatus(n, min){ if(n==null||n==='') return 'nep'; n=+n; if(!(n>0)) return 'nema'; return n<=(min??2) ? 'malo' : 'ok'; }
-function zalOkus(p){ /* stanje cijelog okusa: zbroj komada svih pakiranja */
-  const pr=byId('proizvodi',p.id)||{}, z=pr.zaliha||{};
+function zalOkus(p, o=SKL.ap){ /* stanje cijelog okusa na aparatu: zbroj komada svih pakiranja */
+  const pr=byId('proizvodi',p.id)||{}, z=zalMapa(o)[p.id]||{};
   const vr=p.pakOpc.map(v=>z[zk(v)]).filter(n=>n!=null&&n!=='');
   if(!vr.length) return {st:'nep', kom:0, kg:0};
   const kom=vr.reduce((a,n)=>a+(+n||0),0), kg=p.pakOpc.reduce((a,v)=>a+(+(z[zk(v)])||0)*v,0);
   return {st: zalStatus(kom, pr.zaliha_min), kom, kg};
 }
-function zalSazetak(){
+function zalSazetak(ap=SKL.ap){
   const r={ok:0,malo:0,nema:0,nep:0,kg:0,at:'',tko:''};
-  narArtikli().forEach(p=>{ const o=zalOkus(p); r[o.st]++; r.kg+=o.kg;
-    const pr=byId('proizvodi',p.id)||{}; if(pr.zaliha_at && pr.zaliha_at>r.at){ r.at=pr.zaliha_at; r.tko=pr.zaliha_tko||''; } });
+  narArtikli().forEach(p=>{ const o=zalOkus(p, ap); r[o.st]++; r.kg+=o.kg; });
+  const so=strojById(ap)||{}; r.at=so.zaliha_at||''; r.tko=so.zaliha_tko||'';
   return r;
+}
+function zalSviSazetak(){
+  const r={nema:0,malo:0,at:'',upisano:0,aparata:aktivniStrojevi().length};
+  aktivniStrojevi().forEach(so=>{ const x=zalSazetak(so.oznaka); r.nema+=x.nema; r.malo+=x.malo;
+    if(x.at){ r.upisano++; if(x.at>r.at) r.at=x.at; } });
+  return r;
+}
+const zalNajgore = x => x.nema ? 'nema' : x.malo ? 'malo' : x.ok ? 'ok' : 'nep';
+/* koji aparat prikazati: zadani → zadnje gledani → prvi aktivni */
+function zalOdaberi(o){
+  const ok = v => v && aktivniStrojevi().some(x=>x.oznaka===v);
+  SKL.ap = ok(o) ? o : ok(SKL.ap) ? SKL.ap : ((aktivniStrojevi().slice().sort((a,b)=>a.oznaka.localeCompare(b.oznaka,'hr',{numeric:true}))[0]||{}).oznaka||'');
 }
 const zalKad = at => at ? fDate(at.slice(0,10))+' u '+new Date(at).toLocaleTimeString('hr-HR',{hour:'2-digit',minute:'2-digit'}) : '';
 const zalChip = (v,n,st) => `<span class="zchip ${st}">${narKgT(v)} · <b>${n==null||n===''?'—':n+' kom'}</b></span>`;
@@ -933,16 +976,20 @@ function zalRed(p){
 }
 function pgSkladiste(){
   const svi=narArtikli(), sz=zalSazetak(), grupe=[...new Set(svi.map(p=>p.a))];
-  return `<div class="skl-sum">
+  const ap=aktivniStrojevi().slice().sort((a,b)=>a.oznaka.localeCompare(b.oznaka,'hr',{numeric:true}));
+  if(!SKL.ap) return `<div class="empty">${ic('box')}<div>Registar aparata još nije preuzet.</div></div>`;
+  return `${ap.length>1?`<div class="zap">${ap.map(x=>`<button type="button" class="zap-b ${x.oznaka===SKL.ap?'on':''}" data-a="zAp" data-o="${esc(x.oznaka)}"><i class="zdot ${zalNajgore(zalSazetak(x.oznaka))}"></i>${esc(x.oznaka)}</button>`).join('')}</div>`:''}
+    ${karticaAparata(SKL.ap)}
+    <div class="skl-sum">
       <div class="ss ok"><b>${sz.ok}</b><span>na stanju</span></div>
       <div class="ss malo"><b>${sz.malo}</b><span>malo</span></div>
       <div class="ss nema"><b>${sz.nema}</b><span>nema</span></div>
       <div class="ss"><b>${sz.kg?narKgT(sz.kg).replace(' kg',''):'0'}</b><span>kg ukupno</span></div></div>
-    ${JE_ADMIN?`<div class="demo">${ic('info')}<div>Upisujete <b>trenutno stanje skladišta</b> — broj komada po pakiranju. Djelatnici ga vide prije narudžbe, ali ga ne mogu mijenjati.</div></div>`:''}
+    ${JE_ADMIN?`<div class="demo">${ic('info')}<div>Upisujete <b>stanje za ${esc(SKL.ap)}</b> — broj komada po pakiranju. Djelatnik ga vidi kad skenira ovaj aparat, ali ga ne može mijenjati.</div></div>`:''}
     ${svi.length ? grupe.map(g=>sec(g, `<span style="color:var(--muted);font-size:12px">okusa: ${svi.filter(p=>p.a===g).length}</span>`)
         +`<div class="grp">${svi.filter(p=>p.a===g).map(zalRed).join('')}</div>`).join('')
       : `<div class="empty">${ic('box')}<div>Registar proizvoda još nije preuzet.</div></div>`}
-    <div class="hint">${JE_ADMIN?'„Malo” znači dva komada ili manje od jednog okusa (zbroj svih pakiranja). Spremljeno stanje odmah vide svi djelatnici.'
+    <div class="hint">${JE_ADMIN?'„Malo” znači dva komada ili manje od jednog okusa (zbroj svih pakiranja). Svaki aparat ima svoje stanje.'
       :'Stanje upisuje voditelj. Ako nečega nema ili je malo, napravite narudžbu.'}</div>`;
 }
 function zalFoot(){
@@ -953,7 +1000,7 @@ function zalFoot(){
   else f.innerHTML=`<button class="btn wide" data-a="back">Natrag</button><button class="btn pri" style="flex:2" data-a="narudzba" data-o="">Napravi narudžbu</button>`;
 }
 function zalPostavi(id, pak, v){
-  const pr=byId('proizvodi',id)||{}, staro=(pr.zaliha||{})[pak];
+  const staro=(zalMapa(SKL.ap)[id]||{})[pak];
   SKL.edit[id]=SKL.edit[id]||{};
   if(v===''||v==null) SKL.edit[id][pak]=''; else SKL.edit[id][pak]=Math.max(0,Math.round(+v)||0);
   const isto = (SKL.edit[id][pak]==='' && (staro==null||staro==='')) || (+SKL.edit[id][pak]===+staro && staro!=null && staro!=='');
@@ -962,28 +1009,48 @@ function zalPostavi(id, pak, v){
 async function spremiZalihu(){
   if(!JE_ADMIN) return toast('Stanje skladišta smije mijenjati samo voditelj','err');
   const ids=Object.keys(SKL.edit); if(!ids.length) return;
-  await syncNow();                                   // najprije povuci svježe zapise proizvoda
-  const kad=new Date().toISOString(), tko=mojeIme();
-  ids.forEach(id=>{ const pr=byId('proizvodi',id); if(!pr) return;
-    const rec=clone(pr), z=Object.assign({}, rec.zaliha||{});
+  await syncNow();                                   // najprije povuci svjež zapis aparata
+  const so=strojById(SKL.ap); if(!so) return toast('Aparat '+SKL.ap+' nije u registru','err');
+  const rec=clone(so), mapa=clone(rec.zaliha||{});
+  ids.forEach(id=>{ const z=Object.assign({}, mapa[id]||{});
     Object.entries(SKL.edit[id]).forEach(([k,v])=>{ if(v===''||v==null) delete z[k]; else z[k]=+v; });
-    rec.zaliha=z; rec.zaliha_at=kad; rec.zaliha_tko=tko;
-    upsert('proizvodi', rec); DIRTY['proizvodi|'+rec.id]=Date.now(); });
-  SKL.edit={}; await save(); toast('Stanje skladišta spremljeno'); S.keep=true; render(); syncNow();
+    if(Object.keys(z).length) mapa[id]=z; else delete mapa[id]; });
+  rec.zaliha=mapa; rec.zaliha_at=new Date().toISOString(); rec.zaliha_tko=mojeIme();
+  upsert('strojevi', rec); DIRTY['strojevi|'+rec.id]=Date.now();
+  SKL.edit={}; await save(); toast('Stanje za '+SKL.ap+' spremljeno'); S.keep=true; render(); syncNow();
 }
 /* kratki prikaz u narudžbi */
-function zalKartica(){
-  const sz=zalSazetak();
-  if(!sz.at) return `<div class="zkart"><span class="ico ico-skl">${ic('box')}</span><div class="zk-t"><b>Stanje skladišta</b><span>Voditelj još nije upisao stanje</span></div>
-    <button type="button" class="btn" data-a="skladiste">Otvori</button></div>`;
-  return `<div class="zkart"><span class="ico ico-skl">${ic('box')}</span><div class="zk-t"><b>Stanje skladišta</b><span>Ažurirano ${zalKad(sz.at)}${sz.tko?' · '+esc(sz.tko):''}</span>
+function zalKartica(ap){
+  if(!ap) return `<div class="hint" style="margin-top:10px">Stanje skladišta vodi se po aparatu — odaberite aparat da ga vidite.</div>`;
+  const sz=zalSazetak(ap);
+  if(!sz.at) return `<div class="zkart"><span class="ico ico-skl">${ic('box')}</span><div class="zk-t"><b>Stanje na ${esc(ap)}</b><span>Voditelj još nije upisao stanje za ovaj aparat</span></div>
+    <button type="button" class="btn" data-a="skladiste" data-o="${esc(ap)}">Otvori</button></div>`;
+  return `<div class="zkart"><span class="ico ico-skl">${ic('box')}</span><div class="zk-t"><b>Stanje na ${esc(ap)}</b><span>Ažurirano ${zalKad(sz.at)}${sz.tko?' · '+esc(sz.tko):''}</span>
       <div class="zk-c">${sz.nema?`<span class="zchip nema"><b>${sz.nema}</b> nema</span>`:''}${sz.malo?`<span class="zchip malo"><b>${sz.malo}</b> malo</span>`:''}<span class="zchip ok"><b>${sz.ok}</b> na stanju</span></div></div>
-    <button type="button" class="btn" data-a="skladiste">Detaljno</button></div>`;
+    <button type="button" class="btn" data-a="skladiste" data-o="${esc(ap)}">Detaljno</button></div>`;
 }
-function zalLinija(p){
-  const pr=byId('proizvodi',p.id)||{}, z=pr.zaliha||{};
+function zalLinija(p, ap){
+  if(!ap) return '';
+  const pr=byId('proizvodi',p.id)||{}, z=zalMapa(ap)[p.id]||{};
   if(!p.pakOpc.some(v=>z[zk(v)]!=null && z[zk(v)]!=='')) return '';
-  return `<div class="zlin"><i>Skladište:</i>${p.pakOpc.map(v=>zalChip(v, z[zk(v)], zalStatus(z[zk(v)], pr.zaliha_min))).join('')}</div>`;
+  return `<div class="zlin"><i>Na ${esc(ap)}:</i>${p.pakOpc.map(v=>zalChip(v, z[zk(v)], zalStatus(z[zk(v)], pr.zaliha_min))).join('')}</div>`;
+}
+
+/* znak „Na stanju” u kutu retka narudžbe — broj komada po pakiranju, bez klikanja */
+function zalZnak(p, ap, pk){
+  if(!ap) return '';
+  const z=zalMapa(ap)[p.id]||{}, pr=byId('proizvodi',p.id)||{}, vise=p.pakOpc.length>1;
+  return `<div class="zst"><i>Na stanju</i>${p.pakOpc.map(v=>{ const n=z[zk(v)], st=zalStatus(n, pr.zaliha_min);
+    return `<div class="zbox ${st} ${vise&&v===pk?'odab':''}"><b>${n==null||n===''?'—':esc(n)}</b><span>${narKgT(v)}</span></div>`; }).join('')}</div>`;
+}
+/* traka iznad popisa: što nema ili čega je malo na ovom aparatu */
+function zalUpozorenje(ap){
+  if(!ap) return '';
+  const l=narArtikli().map(p=>({p, x:zalOkus(p, ap)})).filter(o=>o.x.st==='nema'||o.x.st==='malo')
+    .sort((a,b)=>(a.x.st===b.x.st?0:a.x.st==='nema'?-1:1) || a.x.kom-b.x.kom);
+  if(!l.length) return '';
+  return `<div class="zupoz">${ic('info')}<div><b>Nema ili malo na ${esc(ap)}:</b> ${l.map(o=>
+    `<span class="${o.x.st}">${esc([o.p.a, o.p.o].filter(Boolean).join(' '))} (${o.x.kom})</span>`).join(', ')}</div></div>`;
 }
 
 /* kartica aparata na vrhu dolaska: logo teretane, oznaka, naziv, adresa */
@@ -1233,7 +1300,7 @@ function renderTop(){
   } else if(S.name==='skladiste'){
     const sz=zalSazetak();
     t.innerHTML=`<button class="ibtn" data-a="back">${ic('back')}</button>
-      <div style="flex:1;min-width:0"><h1>Stanje skladišta</h1><div class="sub">${sz.at?'Ažurirano '+zalKad(sz.at)+(sz.tko?' · '+esc(sz.tko):''):'Još nije upisano'}</div></div>
+      <div style="flex:1;min-width:0"><h1>Stanje · ${esc(SKL.ap||'')}</h1><div class="sub">${sz.at?'Ažurirano '+zalKad(sz.at)+(sz.tko?' · '+esc(sz.tko):''):'Još nije upisano za ovaj aparat'}</div></div>
       ${JE_ADMIN?'<span class="pill done">Voditelj</span>':''}`;
   } else if(S.name==='lozinka'){
     t.innerHTML=`<button class="ibtn" data-a="back">${ic('back')}</button>
@@ -1266,9 +1333,9 @@ function pgHome(){
   ${sec('Roba')}
   <div class="grp"><div class="fr tap" data-a="narudzba" data-o="">${ico('box','#af52de')}
     <div class="lb">Narudžba robe<small>Bez skeniranja – sami birate aparat</small></div><span class="chev">${ic('chev')}</span></div>
-    ${(()=>{ const sz=zalSazetak();
+    ${(()=>{ const sz=zalSviSazetak();
       return `<div class="fr tap" data-a="skladiste"><span class="ico ico-skl">${ic('box')}</span>
-        <div class="lb">Stanje skladišta<small>${sz.at?[sz.nema?sz.nema+' nema':'', sz.malo?sz.malo+' malo':'', 'ažurirano '+zalKad(sz.at)].filter(Boolean).join(' · '):(JE_ADMIN?'Upišite trenutno stanje':'Voditelj još nije upisao stanje')}</small></div>
+        <div class="lb">Stanje skladišta<small>${sz.upisano?['po aparatima', sz.nema?sz.nema+' nema':'', sz.malo?sz.malo+' malo':'', 'ažurirano '+zalKad(sz.at)].filter(Boolean).join(' · '):(JE_ADMIN?'Po aparatima · upišite stanje':'Po aparatima · još nije upisano')}</small></div>
         ${JE_ADMIN?'<span class="pill done">Uredi</span>':sz.nema?`<span class="pill fail">${sz.nema} nema</span>`:''}<span class="chev">${ic('chev')}</span></div>`; })()}
     ${(()=>{ const m=DB.narudzbe.filter(x=>x.korisnik===((AUTH&&AUTH.email)||'')).sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,3);
       return m.map(n=>`<div class="fr tap" data-a="narok" data-id="${esc(n.id)}">${ico('check','#34c759')}
@@ -1300,8 +1367,10 @@ function pgVisit(){
       return `<div class="fr tap" data-a="narudzba" data-o="${esc(v.stroj)}">${ico('box','#af52de')}
         <div class="lb">Narudžba robe<small>${n?'Poslano u '+esc(String(n.time||'').slice(0,5))+' · '+narStavki((n.stavke||[]).length):'Nije poslano'}</small></div>
         ${n?'<span class="pill done">Poslano</span>':''}<span class="chev">${ic('chev')}</span></div>
-        <div class="fr tap" data-a="skladiste"><span class="ico ico-skl">${ic('box')}</span>
-        <div class="lb">Stanje skladišta<small>Pogledajte prije narudžbe što ima na stanju</small></div><span class="chev">${ic('chev')}</span></div>`; })()}</div>
+        ${(()=>{ const z=zalSazetak(v.stroj);
+          return `<div class="fr tap" data-a="skladiste" data-o="${esc(v.stroj)}"><span class="ico ico-skl">${ic('box')}</span>
+        <div class="lb">Stanje na ${esc(v.stroj)}<small>${z.at?[z.nema?z.nema+' nema':'', z.malo?z.malo+' malo':'', z.ok+' na stanju', 'ažurirano '+zalKad(z.at)].filter(Boolean).join(' · '):'Voditelj još nije upisao stanje za ovaj aparat'}</small></div>
+        ${z.nema?`<span class="pill fail">${z.nema} nema</span>`:z.malo?`<span class="pill partial">${z.malo} malo</span>`:''}<span class="chev">${ic('chev')}</span></div>`; })()}`; })()}</div>
     ${sec('Podaci o dolasku')}
     <div class="grp">
       ${row('user','#007aff','Djelatnik',`<span style="color:var(--muted)">${esc(v.djelatnik)}</span>`)}
@@ -1508,7 +1577,13 @@ document.addEventListener('click',e=>{
   if(a==='logout') return logout();
   if(a==='lozinka') return go({name:'lozinka'});
   if(a==='spremiLoz') return spremiLozinku();
-  if(a==='skladiste'){ SKL.edit={}; return go({name:'skladiste', from:S.name, visitId:S.visitId||null}); }
+  if(a==='skladiste'){ SKL.edit={};
+    const vv=S.visitId?byId('posjeti',S.visitId):null;
+    zalOdaberi(b.dataset.o || (S.name==='narudzba'&&NAR&&NAR.stroj) || (vv&&vv.stroj) || '');
+    return go({name:'skladiste', from:S.name, visitId:S.visitId||null}); }
+  if(a==='zAp'){ if(b.dataset.o===SKL.ap) return;
+    if(Object.keys(SKL.edit).length && !confirm('Stanje nije spremljeno. Odbaciti izmjene?')) return;
+    SKL.edit={}; SKL.ap=b.dataset.o; S.keep=true; render(); return scrollTo(0,0); }
   if(a==='zplus'||a==='zminus'){ const id=b.dataset.id, k=b.dataset.p, n=+(zalPro(id)[k]||0);
     zalPostavi(id, k, Math.max(0, n+(a==='zplus'?1:-1))); S.keep=true; return render(); }
   if(a==='zOdustani'){ SKL.edit={}; S.keep=true; return render(); }
